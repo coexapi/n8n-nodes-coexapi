@@ -1,0 +1,55 @@
+{
+	"name": "WhatsApp: reply, and step aside when a person answers",
+	"nodes": [
+		{
+			"parameters": {
+				"content": "## Reply on WhatsApp, and step aside when a person answers\n\n1. Choose your CoexAPI credential in both CoexAPI nodes. A test key from coexapi.com/sandbox works too.\n2. Write your reply in **Reply**, or put an AI Agent before it.\n3. Publish the workflow.\n\nWhen someone on your team answers from the phone, **Is a person answering?** stops automatic replies in that chat for two hours.",
+				"height": 280,
+				"width": 520
+			},
+			"id": "8b1c5b0e-31a5-4b0e-9d0c-2f6a3a1f0a01",
+			"name": "Note",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [0, -320]
+		},
+		{
+			"parameters": { "events": ["customerMessage", "phoneReply"], "simple": true, "options": {} },
+			"id": "8b1c5b0e-31a5-4b0e-9d0c-2f6a3a1f0a02",
+			"name": "WhatsApp",
+			"type": "@coexapi/n8n-nodes-coexapi.coexApiTrigger",
+			"typeVersion": 1,
+			"position": [0, 0],
+			"webhookId": "5d1a9a52-8a47-4a86-8a7c-0f0a4b7c9e11"
+		},
+		{
+			"parameters": {
+				"jsCode": "const PAUSE_HOURS = 2;\n\nconst memory = $getWorkflowStaticData('global');\nconst now = Date.now();\n// Forget the pauses that are over.\nconst paused = Object.fromEntries(Object.entries(memory.paused ?? {}).filter(([, until]) => until > now));\n\nconst toAnswer = [];\nfor (const item of $input.all()) {\n  const { event, customer } = item.json;\n  if (event === 'phoneReply') paused[customer] = now + PAUSE_HOURS * 3600 * 1000;\n  else if (!paused[customer]) toAnswer.push(item);\n}\nmemory.paused = paused;\nreturn toAnswer;"
+			},
+			"id": "8b1c5b0e-31a5-4b0e-9d0c-2f6a3a1f0a03",
+			"name": "Is a person answering?",
+			"type": "n8n-nodes-base.code",
+			"typeVersion": 2,
+			"position": [260, 0]
+		},
+		{
+			"parameters": {
+				"resource": "message",
+				"operation": "send",
+				"to": "={{ $json.customer }}",
+				"text": "=Hi {{ $json.customerName || 'there' }}, thanks for your message. We will get back to you shortly.",
+				"options": {}
+			},
+			"id": "8b1c5b0e-31a5-4b0e-9d0c-2f6a3a1f0a04",
+			"name": "Reply",
+			"type": "@coexapi/n8n-nodes-coexapi.coexApi",
+			"typeVersion": 1,
+			"position": [520, 0]
+		}
+	],
+	"connections": {
+		"WhatsApp": { "main": [[{ "node": "Is a person answering?", "type": "main", "index": 0 }]] },
+		"Is a person answering?": { "main": [[{ "node": "Reply", "type": "main", "index": 0 }]] }
+	},
+	"settings": { "executionOrder": "v1" }
+}

@@ -1,0 +1,63 @@
+{
+	"name": "@coexapi/n8n-nodes-coexapi",
+	"version": "0.1.0",
+	"description": "WhatsApp for n8n on a number that stays in the WhatsApp Business app (coexistence): send messages, receive them, and know when a person answers from the phone.",
+	"license": "MIT",
+	"homepage": "https://coexapi.com",
+	"keywords": [
+		"n8n-community-node-package",
+		"n8n",
+		"whatsapp",
+		"whatsapp-business",
+		"whatsapp-coexistence",
+		"cloud-api",
+		"coexapi"
+	],
+	"author": {
+		"name": "Igineo S.r.l.",
+		"email": "info@igineo.com"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/coexapi/n8n-nodes-coexapi.git"
+	},
+	"bugs": {
+		"url": "https://github.com/coexapi/n8n-nodes-coexapi/issues"
+	},
+	"scripts": {
+		"build": "n8n-node build",
+		"dev": "n8n-node dev",
+		"lint": "n8n-node lint",
+		"lint:fix": "n8n-node lint --fix",
+		"test": "n8n-node build && node --test test/*.test.js",
+		"release": "n8n-node release",
+		"prepublishOnly": "n8n-node prerelease"
+	},
+	"files": [
+		"dist"
+	],
+	"publishConfig": {
+		"access": "public"
+	},
+	"n8n": {
+		"n8nNodesApiVersion": 1,
+		"strict": true,
+		"credentials": [
+			"dist/credentials/CoexApi.credentials.js"
+		],
+		"nodes": [
+			"dist/nodes/CoexApi/CoexApi.node.js",
+			"dist/nodes/CoexApiTrigger/CoexApiTrigger.node.js"
+		]
+	},
+	"devDependencies": {
+		"@n8n/node-cli": "*",
+		"eslint": "9.39.4",
+		"prettier": "3.8.3",
+		"release-it": "21.2.0",
+		"typescript": "5.9.3"
+	},
+	"peerDependencies": {
+		"n8n-workflow": "*"
+	}
+}

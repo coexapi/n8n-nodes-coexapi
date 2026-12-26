@@ -1,0 +1,15 @@
+{
+	"node": "@coexapi/n8n-nodes-coexapi.coexApiTrigger",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Communication"],
+	"alias": ["WhatsApp", "WhatsApp Business", "Coexistence", "Cloud API"],
+	"resources": {
+		"credentialDocumentation": [
+			{ "url": "https://coexapi.com/docs/n8n" }
+		],
+		"primaryDocumentation": [
+			{ "url": "https://coexapi.com/docs/n8n" }
+		]
+	}
+}

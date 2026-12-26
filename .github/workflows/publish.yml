@@ -1,0 +1,63 @@
+# Stages a new version on npm for every version tag (0.1.0, 0.2.0, ...).
+#
+# The version is built here, with provenance, and then waits on npmjs.com until
+# a maintainer approves it with two-factor authentication. Nothing can be
+# installed before that approval.
+#
+# npm authentication:
+# - Trusted publisher (preferred): on npmjs.com, package settings, add GitHub
+#   Actions with repository coexapi/n8n-nodes-coexapi and workflow publish.yml.
+# - First version only, because the package does not exist yet: a stage-only
+#   granular token in the NPM_TOKEN repository secret. Delete it afterwards.
+#
+# Release: bump the version in package.json and CHANGELOG.md, then push a tag
+# with the same number.
+
+name: Publish
+
+on:
+  push:
+    tags:
+      - '*.*.*'
+
+jobs:
+  publish:
+    name: Stage on npm
+    runs-on: ubuntu-latest
+
+    permissions:
+      # Needed for the npm provenance statement and the trusted publisher.
+      id-token: write
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Check that the tag matches the version
+        run: test "$GITHUB_REF_NAME" = "$(node -p 'require("./package.json").version')"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint, build and test
+        run: |
+          npm run lint
+          npm test
+
+      - name: Stage the version
+        # Staged publishing needs npm 11.15 or later.
+        run: |
+          npm install --global npm@12
+          if [ -n "$NPM_TOKEN" ]; then
+            npm config set //registry.npmjs.org/:_authToken "$NPM_TOKEN"
+          fi
+          npm stage publish --provenance --access public
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          # Tells the n8n prerelease check that this is a release build.
+          RELEASE_MODE: 'true'
